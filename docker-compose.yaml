@@ -1,0 +1,43 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8080:80"  #Puerto HTTP
+    volumes:
+      - ./php:/var/www/html # Ruta de la carpeta php ->archivos que se utilicen
+    command: bash -c "chown -R www-data:www-data /var/www/html && apache2-foreground"
+
+  mysql:
+    image: mysql:5.7
+    ports:
+      - "3306:3306"  #Puerto MYSQL
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: mydb                
+      MYSQL_USER: user
+      MYSQL_PASSWORD: userpassword
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  node:
+    image: node:18
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./node:/usr/src/app
+    working_dir: /usr/src/app
+    command: ["npm", "start"]
+
+
+  code-server:
+    image: codercom/code-server
+    container_name: code-server
+    ports:
+      - "8443:8080"
+    volumes:
+      - E:\Proyecto-Docker:/home/coder/project
+    environment:
+      - PASSWORD=A1B2C3.
+
+volumes:
+  mysql_data:
